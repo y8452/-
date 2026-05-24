@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>兴农合规宝 - 农产品出口合规工具包</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:#fefaf7;color:#1e2a2e}
+.navbar{background:#fff;padding:1rem 2rem;box-shadow:0 2px 8px rgba(0,0,0,.05);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.logo{font-size:1.6rem;font-weight:700;color:#C61A22;display:flex;align-items:center;gap:6px}
+.logo span{background:#C61A22;color:#fff;font-size:.8rem;padding:2px 8px;border-radius:20px}
+.nav-links{display:flex;gap:2rem}
+.nav-links a{text-decoration:none;color:#2d3e2b;font-weight:500;cursor:pointer}
+.nav-links a.active{color:#C61A22;border-bottom:2px solid #C61A22;padding-bottom:4px}
+.container{max-width:1200px;margin:0 auto;padding:0 1.5rem}
+
+.slider{width:100%;height:360px;position:relative;border-radius:20px;overflow:hidden;margin-bottom:2rem}
+.slide{width:100%;height:100%;position:absolute;opacity:0;transition:opacity 1s ease}
+.slide.active{opacity:1}
+.slide img{width:100%;height:100%;object-fit:cover}
+.slide-text{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.5);color:#fff;padding:1rem;font-size:1.1rem}
+
+.hero{background:linear-gradient(135deg,#fff5f0 0,#ffe8e0 100%);border-radius:32px;padding:2rem;text-align:center;margin-bottom:1.5rem;box-shadow:0 4px 12px rgba(0,0,0,.03)}
+.hero h1{font-size:2rem;color:#C61A22;margin-bottom:.5rem}
+.hero p{font-size:1.2rem;color:#C61A22;font-weight:500}
+
+.intro-box{background:#fff;border-radius:16px;padding:1.2rem;margin-bottom:2rem;line-height:1.7;color:#333;font-size:1rem}
+
+.cards{display:flex;gap:1.8rem;margin-bottom:2rem;flex-wrap:wrap}
+.card{flex:1;background:#fff;border-radius:24px;padding:1.5rem;box-shadow:0 8px 20px rgba(0,0,0,.05);transition:.2s;border:1px solid #f0e4dc;text-align:center;cursor:pointer}
+.card:hover{transform:translateY(-5px)}
+.card-icon{font-size:2.8rem;margin-bottom:.8rem}
+.card h3{font-size:1.5rem;color:#C61A22;margin-bottom:.5rem}
+.card p{color:#4a5b4a;line-height:1.4}
+.card .highlight{color:#C61A22;font-weight:700;font-size:.9rem;margin-top:.8rem}
+
+.page{display:none}
+.page.active{display:block}
+
+.case-page,.feedback-page{padding:2rem 0}
+.case-page h2,.feedback-page h2{color:#C61A22;margin-bottom:1rem}
+.case-item{background:#fff;padding:1rem;border-radius:12px;margin-bottom:1rem}
+.feedback-box{background:#fff;padding:1.5rem;border-radius:16px}
+.feedback-box textarea{width:100%;height:120px;padding:10px;border-radius:8px;border:1px solid #ccc;margin-bottom:10px}
+.feedback-box button{background:#C61A22;color:#fff;border:none;padding:10px 20px;border-radius:8px}
+
+.handbook-container{max-width:1000px;margin:2rem auto;padding:20px}
+.handbook-container h2{color:#C61A22;border-left:5px solid #C61A22;padding-left:15px}
+.handbook-container .sub{color:#555;margin-bottom:30px}
+.query-card{background:#f9f9f9;padding:20px;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.05);margin-bottom:30px}
+.query-row{display:flex;flex-wrap:wrap;gap:20px;margin-bottom:20px}
+.query-item{flex:1;min-width:150px}
+.query-item label{display:block;font-weight:600;margin-bottom:6px;color:#C61A22}
+.query-item select,.btn-search{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #ccc;font-size:1rem}
+.query-item select[multiple]{height:180px;}
+.btn-search{background-color:#C61A22;color:#fff;border:none;cursor:pointer;font-weight:700}
+.btn-search:hover{background-color:#a81515}
+.result-area{background:#fff;border:1px solid #e0e0e0;border-radius:16px;padding:20px;min-height:150px}
+.result-item{background:#fff0f0;padding:15px;border-left:4px solid #C61A22;margin-bottom:15px}
+.result-item strong{color:#C61A22}
+.placeholder{color:#888;text-align:center;margin:30px 0}
+
+.label-page{margin:2rem 0}
+.label-page h1{color:#C61A22;font-size:1.8rem;margin-bottom:.5rem}
+.label-page .sub{color:#C61A22;border-left:4px solid #C61A22;padding-left:1rem;margin-bottom:2rem}
+.query-preview{background:#f9f6f0;border-radius:20px;padding:1.5rem;margin-bottom:1.5rem;border:1px solid #ffe0cc}
+.preview-title{font-weight:700;color:#C61A22;margin-bottom:.75rem}
+.preview-content{background:#fff;padding:1rem;border-radius:12px;font-family:monospace;font-size:.9rem;white-space:pre-wrap}
+.date-section{background:#fff8f0;padding:1.2rem;border-radius:16px;margin:1.5rem 0;border-left:4px solid #C61A22}
+.date-title{font-weight:700;color:#C61A22;margin-bottom:.8rem;font-size:1rem}
+.date-input-group{display:flex;gap:1.5rem;flex-wrap:wrap}
+.date-input{flex:1;min-width:200px}
+.date-input label{display:block;font-weight:500;margin-bottom:.3rem;color:#C61A22}
+.date-input input{width:100%;padding:.6rem;border-radius:8px;border:1px solid #ccc;font-size:1rem}
+.button-group{display:flex;gap:1.5rem;margin:1rem 0 2rem;flex-wrap:wrap}
+.btn{flex:1;padding:1rem;border:none;border-radius:40px;font-size:1rem;font-weight:700;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:.5rem}
+.btn-farmer{background:#28a745;color:#fff}
+.btn-farmer:hover{background:#218838}
+.btn-export{background:#C61A22;color:#fff}
+.btn-export:hover{background:#a81515}
+.output-area{display:flex;gap:2rem;flex-wrap:wrap;margin-top:1.5rem}
+.output-card{flex:1;background:#fff;border-radius:24px;box-shadow:0 8px 20px rgba(0,0,0,.08);overflow:hidden}
+.card-header.green{background:#28a745;color:#fff;padding:.8rem 1.2rem;font-weight:700;font-size:1.1rem}
+.card-header.red{background:#C61A22;color:#fff;padding:.8rem 1.2rem;font-weight:700;font-size:1.1rem}
+.card-body{padding:1.5rem}
+.tag-sample{border:1px solid #ddd;background:#fffaf5;padding:1rem;border-radius:12px;margin-bottom:1rem}
+.qr-mock{background:#f0f0f0;width:100px;height:100px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;font-size:.7rem;color:#555;border:1px dashed #aaa}
+.instruction-card{background:#fff0f0;padding:1rem;border-radius:12px;border-left:6px solid #C61A22}
+.print-btn{margin-top:12px;padding:8px 16px;background:#333;color:#fff;border:none;border-radius:8px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <div class="logo">🍒 兴农合规宝 <span>大创项目</span></div>
+  <div class="nav-links">
+    <a onclick="go('home')" class="nav-a active">首页概况</a>
+    <a onclick="go('handbook')" class="nav-a">活码手册</a>
+    <a onclick="go('label')" class="nav-a">一键标签</a>
+    <a onclick="go('case')" class="nav-a">出口案例</a>
+    <a onclick="go('feedback')" class="nav-a">意见反馈</a>
+  </div>
+</div>
+
+<!-- 首页 -->
+<div id="page-home" class="page active">
+<div class="container">
+  <div class="slider">
+    <div class="slide active">
+      <img src="cherry.jpg" alt="大连樱桃出口">
+      <div class="slide-text">大连樱桃 · 合规出海</div>
+    </div>
+    <div class="slide">
+      <img src="orange.jpg" alt="柑橘出口">
+      <div class="slide-text">特色柑橘 · 标准种植</div>
+    </div>
+    <div class="slide">
+      <img src="grape.jpg" alt="葡萄出口">
+      <div class="slide-text">精品葡萄 · 一键合规</div>
+    </div>
+    <div class="slide">
+      <img src="strawberry.jpg" alt="草莓出口">
+      <div class="slide-text">优质草莓 · 标准化种植</div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h1>让中小出口企业“查得到、用得起、过得了”</h1>
+    <p>—— 合规前移，标准直达农户</p>
+  </div>
+
+  <div class="intro-box">
+    兴农合规宝是面向农产品出口企业的一站式合规服务平台，聚焦北方特色生鲜水果，整合日本肯定列表、RCEP关税、标签法规等权威标准，提供查标准、做标签、传农户的全流程闭环服务。平台降低合规门槛，减少出口风险，助力乡村产业高质量发展，让优质农产品高效合规走向国际市场。
+  </div>
+
+  <div class="cards">
+    <div class="card" onclick="go('handbook')">
+      <div class="card-icon">🔍</div>
+      <h3>查标准</h3>
+      <p>活码手册一键查询<br>多国出口合规标准</p>
+      <div class="highlight">✓ 一站式合规查询</div>
+    </div>
+    <div class="card" onclick="go('label')">
+      <div class="card-icon">🏷️</div>
+      <h3>做标签</h3>
+      <p>出口合规标签自动生成<br>专属溯源码全程追溯</p>
+      <div class="highlight">✓ 海关快速通关</div>
+    </div>
+    <div class="card" onclick="go('label')">
+      <div class="card-icon">🌾</div>
+      <h3>传农户</h3>
+      <p>种植明白卡一键下发<br>标准直达田间地头</p>
+      <div class="highlight">✓ 打通种植全流程</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- 活码手册 -->
+<div id="page-handbook" class="page">
+<div class="handbook-container">
+  <h2>活码手册 | 查询出口标准</h2>
+  <p class="sub">按角色分类查询，农户/企业标准自动区分（点击即可多选）</p>
+  <div class="query-card">
+    <div class="query-row">
+      <div class="query-item">
+        <label>选择适用对象</label>
+        <select id="userType">
+          <option value="">请选择角色</option>
+          <option value="farmer">农户种植标准</option>
+          <option value="enterprise">企业出口标准</option>
+        </select>
+      </div>
+      <div class="query-item">
+        <label>选择出口目的地</label>
+        <select id="destination">
+          <option value="">请选择目的地</option>
+          <option value="japan">日本</option>
+          <option value="korea">韩国</option>
+          <option value="eu">欧盟地区</option>
+        </select>
+      </div>
+      <div class="query-item">
+        <label>选择农产品</label>
+        <select id="product">
+          <option value="">请选择产品</option>
+          <option value="cherry">大连樱桃</option>
+          <option value="grape">精品葡萄</option>
+          <option value="orange">柑橘橙子</option>
+          <option value="strawberry">草莓</option>
+          <option value="blueberry">蓝莓</option>
+          <option value="apple">红富士苹果</option>
+          <option value="pear">水晶梨</option>
+          <option value="peach">水蜜桃</option>
+        </select>
+      </div>
+      <div class="query-item">
+        <label>查询类别（点击即可多选）</label>
+        <select id="category" multiple>
+          <option value="" disabled>请先选择适用对象</option>
+        </select>
+      </div>
+    </div>
+    <button id="searchBtn" class="btn-search">立即查询合规标准</button>
+  </div>
+  <div id="resultArea" class="result-area">
+    <p class="placeholder">请选择适用对象、目的地、产品，点击查询获取出口合规标准</p>
+  </div>
+</div>
+</div>
+
+<!-- 一键标签 -->
+<div id="page-label" class="page">
+<div class="container label-page">
+  <h1>一键生成合规标签</h1>
+  <div class="sub">企业查询标准→下发农户种植卡→回填日期→生成出口标签（支持多类别标准合并）</div>
+  <div class="query-preview">
+    <div class="preview-title">📋 已查询合规标准内容（多类别合并）</div>
+    <div id="previewText" class="preview-content">暂无查询数据，请先前往活码手册查询标准</div>
+  </div>
+
+  <div class="date-section">
+    <div class="date-title">产品采收信息（企业后期自行填写）</div>
+    <div class="date-input-group">
+      <div class="date-input">
+        <label>采摘日期</label>
+        <input type="date" id="harvestDate">
+      </div>
+      <div class="date-input">
+        <label>包装日期</label>
+        <input type="date" id="packageDate">
+      </div>
+    </div>
+  </div>
+
+  <div class="button-group">
+    <button id="genFarmerBtn" class="btn btn-farmer">🌾 生成种植明白卡（下发农户）</button>
+    <button id="genExportBtn" class="btn btn-export">📦 生成出口合规标签（报关使用）</button>
+  </div>
+
+  <div class="output-area">
+    <div class="output-card">
+      <div class="card-header green">种植明白卡（农户版）</div>
+      <div class="card-body">
+        <div id="farmerCardContent" class="instruction-card">等待生成种植标准...</div>
+        <button class="print-btn" onclick="printArea('farmerCardContent')">🖨️ 打印下发农户</button>
+      </div>
+    </div>
+    <div class="output-card">
+      <div class="card-header red">出口合规标签（企业报关版）</div>
+      <div class="card-body">
+        <div id="exportLabelContent" class="tag-sample">等待填写日期后生成...</div>
+        <div class="qr-mock">溯源二维码<br>海关扫码核验</div>
+        <button class="print-btn" onclick="printArea('exportLabelContent')" style="margin-top:15px">🖨️ 打印报关标签</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- 出口案例 -->
+<div id="page-case" class="page">
+<div class="container case-page">
+  <h2>📋 出口案例警示</h2>
+  <div class="case-item">
+    <strong>案例1：大连某樱桃出口企业（2024）</strong><br>
+    因标签未标注农残限量数值，被日本海关扣留，整柜销毁，损失38万元。
+  </div>
+  <div class="case-item">
+    <strong>案例2：丹东草莓出口韩国</strong><br>
+    未按标准标注韩文信息，导致清关延误，影响货期与信誉。
+  </div>
+  <div class="case-item">
+    <strong>使用兴农合规宝 → 一键生成合规标签，完全符合进口国要求，零风险通关。</strong>
+  </div>
+</div>
+</div>
+
+<!-- 意见反馈 -->
+<div id="page-feedback" class="page">
+<div class="container feedback-page">
+  <h2>💬 意见反馈</h2>
+  <div class="feedback-box">
+    <textarea placeholder="请留下您的建议、问题或需求，我们会不断优化产品..."></textarea>
+    <button onclick="alert('感谢您的反馈！已提交成功')">提交反馈</button>
+  </div>
+</div>
+</div>
+
+<script>
+function go(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-a').forEach(a=>a.classList.remove('active'));
+  let arr=['home','handbook','label','case','feedback'];
+  let idx=arr.indexOf(page);
+  document.querySelectorAll('.nav-a')[idx].classList.add('active');
+}
+
+let slideIndex=0;
+function showSlides(){
+  const slides=document.querySelectorAll('.slide');
+  slides.forEach(s=>s.classList.remove('active'));
+  slideIndex=(slideIndex+1)%slides.length;
+  slides[slideIndex].classList.add('active');
+  setTimeout(showSlides,3500);
+}
+showSlides();
+
+// 点击直接多选
+document.getElementById('category').addEventListener('mousedown', function(e) {
+  if (e.target.tagName === 'OPTION') {
+    e.preventDefault();
+    e.target.selected = !e.target.selected;
+  }
+});
+
+// 角色选择联动下拉列表
+document.getElementById('userType').addEventListener('change', function(){
+  const userType = this.value;
+  const categoryEl = document.getElementById('category');
+  categoryEl.innerHTML = '';
+
+  if(userType === 'farmer'){
+    // 农户端8个类别
+    const farmerOptions = [
+      {value:"pesticideBan",text:"禁用农药清单"},
+      {value:"pesticideLimit",text:"限用农药及安全间隔期"},
+      {value:"soilWaterReq",text:"土壤/水质管理要求"},
+      {value:"pesticideResidueStd",text:"农残限量标准（简化版）"},
+      {value:"harvestStd",text:"采摘成熟度与分级标准"},
+      {value:"postHarvest",text:"采后处理与包装规范"},
+      {value:"traceReq",text:"产地备案与溯源要求"},
+      {value:"pestControl",text:"常见病虫害防控建议"}
+    ];
+    farmerOptions.forEach(opt=>{
+      let option = document.createElement('option');
+      option.value = opt.value;
+      option.textContent = opt.text;
+      categoryEl.appendChild(option);
+    });
+  } else if(userType === 'enterprise'){
+    // 企业端8个类别
+    const enterpriseOptions = [
+      {value:"tax",text:"进出口税率"},
+      {value:"rule",text:"出口通关规则"},
+      {value:"quarantine",text:"入境检疫要求"},
+      {value:"labelrule",text:"外包装标签规范"},
+      {value:"originRule",text:"原产地规则与享惠条件"},
+      {value:"tbtNotification",text:"技术性贸易措施通报"},
+      {value:"docList",text:"单证与合规文件清单"},
+      {value:"tradeRisk",text:"贸易救济与法律风险"}
+    ];
+    enterpriseOptions.forEach(opt=>{
+      let option = document.createElement('option');
+      option.value = opt.value;
+      option.textContent = opt.text;
+      categoryEl.appendChild(option);
+    });
+  } else {
+    let option = document.createElement('option');
+    option.disabled = true;
+    option.textContent = "请先选择适用对象";
+    categoryEl.appendChild(option);
+  }
+});
+
+const dataBase = {
+  japan:{
+    cherry:{
+      // 农户端数据
+      pesticideBan:"❌ 禁用农药清单：毒死蜱、甲胺磷、特丁磷、久效磷、甲拌磷等，日本肯定列表中禁止使用的农药，严禁使用。",
+      pesticideLimit:"⚠️ 限用农药及安全间隔期：百菌清→采收前30天停止使用；氯氰菊酯→采收前14天停止使用；代森锰锌→采收前21天停止使用。",
+      soilWaterReq:"✅ 土壤/水质管理要求：重金属铅≤0.1mg/kg，砷≤0.2mg/kg；土壤pH值需保持在5.5-7.5之间。",
+      pesticideResidueStd:"✅ 农残限量标准（简化版）：毒死蜱≤0.01ppm；多菌灵≤0.05ppm；代森锰锌≤0.5ppm。",
+      harvestStd:"✅ 采摘成熟度与分级标准：单果直径≥28mm、着色度≥80%、无机械伤、无病虫害斑点、果柄完整无脱落。",
+      postHarvest:"✅ 采后处理与包装规范：预冷温度0-2℃、单果重量约10g、内衬食品级吸水纸、外箱5kg/箱、贴溯源二维码。",
+      traceReq:"✅ 产地备案与溯源要求：需在海关完成产地备案，建立批次台账，记录种植、用药、采收、包装全流程。",
+      pestControl:"✅ 常见病虫害防控建议：针对日本关注的灰霉病、果蝇等病虫害，优先采用物理防治（如防虫网）和生物防治方法，严格按标准使用农药。",
+      // 企业端数据
+      tax:"✅ 进出口税率：RCEP协定关税6.5%；增值税9%；农产品出口退税率13%。",
+      rule:"✅ 出口通关规则：需提供：植物检疫证书、原产地证书、出口备案证明、熏蒸处理证明。",
+      quarantine:"✅ 入境检疫要求：日本：无病虫果实、无土壤附着，抽检强化命令检查（批次抽检）。",
+      labelrule:"✅ 外包装标签规范：日文标签：品名「さくらんぼ」、原产国、净重、赏味期限、生产者信息。",
+      originRule:"✅ 原产地规则与享惠条件：RCEP原产地累积规则，区域价值成分40%或以上；需办理原产地证书。",
+      tbtNotification:"✅ 技术性贸易措施通报：关注日本厚生劳动省强化检查/强化监控的农药项目，提高检测频次。",
+      docList:"✅ 单证与合规文件清单：商业发票、装箱单、提单、保险单、植物检疫证书、原产地证书、检测报告。",
+      tradeRisk:"✅ 贸易救济与法律风险：关注反倾销、反补贴调查；合同条款中的质量异议期、付款方式、违约责任约定。"
+    }
+  }
+};
+
+document.getElementById('searchBtn').onclick=function(){
+  let userType = document.getElementById('userType').value;
+  let des = document.getElementById('destination').value;
+  let pro = document.getElementById('product').value;
+  let catEl = document.getElementById('category');
+  let selectedCats = Array.from(catEl.selectedOptions).map(opt=>opt.value);
+
+  if(!userType||!des||!pro||selectedCats.length===0){
+    alert("请选择适用对象、目的地、产品、至少一个查询类别！");
+    return;
+  }
+
+  let allResult = "";
+  selectedCats.forEach(cat=>{
+    let res = dataBase[des]?.[pro]?.[cat] || `暂无该品类出口合规标准`;
+    allResult += res + "\n\n";
+  });
+
+  document.getElementById('resultArea').innerHTML = '<div class="result-item">'+allResult.replace(/\n/g,'<br>')+'</div>';
+  document.getElementById('previewText').innerText = allResult;
+};
+
+document.getElementById('genFarmerBtn').onclick=function(){
+  let text = document.getElementById('previewText').innerText;
+  let card = "【农户种植明白卡】\n\n按照以下合规标准种植管理作物：\n"+text+"\n\n严禁违规用药，严格把控采收时间，采收后及时上报采摘与包装日期给合作企业。";
+  document.getElementById('farmerCardContent').innerText = card;
+};
+
+document.getElementById('genExportBtn').onclick=function(){
+  let h = document.getElementById('harvestDate').value;
+  let p = document.getElementById('packageDate').value;
+  if(!h||!p){
+    alert("请等待农户反馈后，填写采摘、包装日期！");
+    return;
+  }
+  let code = "LN"+h.replace(/-/g,"")+Math.floor(Math.random()*9999);
+  let label = "【出口合规报关标签】\n产品生鲜水果\n采摘日期："+h+"\n包装日期："+p+"\n各项农残全部合规达标\n溯源编码："+code+"\n海关扫码可查看全部种植合规记录";
+  document.getElementById('exportLabelContent').innerText = label;
+  alert("✅ 出口标签生成成功！溯源码可贴包装箱，海关扫码即可核验！");
+};
+
+function printArea(id){
+  let t=document.getElementById(id).innerText;
+  let w=window.open('','_blank');
+  w.document.write("<pre style='font-size:16px;padding:20px'>"+t+"</pre>");
+  w.document.close();
+  w.print();
+}
+</script>
+</body>
+</html>
